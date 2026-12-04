@@ -1,4 +1,12 @@
 /* Toño Barber Club · clásica de barrio: carbón, crema, rojo y azul de poste de barbería. */
+/* Letras de respaldo mientras llegan las del diseño: Arial (o Roboto en Android) con el ancho y el alto de renglón
+   medidos de cada letra. Así los títulos y párrafos no cambian de renglones (ni brinca la página) al llegar la letra. */
+@font-face { font-family: "Archivo Respaldo"; font-weight: 600 1000; size-adjust: 97.9%; ascent-override: 89.9%; descent-override: 21.5%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Archivo Respaldo"; font-weight: 1 599; size-adjust: 97.8%; ascent-override: 90%; descent-override: 21.5%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Bebas Neue Respaldo"; font-weight: 1 599; size-adjust: 75.5%; ascent-override: 119.2%; descent-override: 39.7%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
 :root {
   --bg: #151413;
   --panel: #201e1c;
@@ -9,8 +17,8 @@
   --text: #f3ede0;
   --muted: rgba(243, 237, 224, 0.62);
   --line: rgba(239, 230, 210, 0.14);
-  --display: "Bebas Neue", "Arial Narrow", sans-serif;
-  --sans: "Archivo", system-ui, sans-serif;
+  --display: "Bebas Neue", "Bebas Neue Respaldo", "Arial Narrow", sans-serif;
+  --sans: "Archivo", "Archivo Respaldo", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
