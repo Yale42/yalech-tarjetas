@@ -1,4 +1,15 @@
 /* Lic. Andrea Salinas · sobria y elegante: azul marino, marfil y dorado. */
+/* Letras de respaldo mientras llegan las del diseño: Arial (o Roboto en Android) con el ancho y el alto de renglón
+   medidos de cada letra. Así los títulos y párrafos no cambian de renglones (ni brinca la página) al llegar la letra.
+   Se calculan con herramientas/respaldo.mjs del repo yalech-web-link-in-bio. */
+@font-face { font-family: "Inter Respaldo"; font-weight: 600 1000; size-adjust: 101.1%; ascent-override: 95.9%; descent-override: 23.7%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Inter Respaldo"; font-weight: 1 599; size-adjust: 105.8%; ascent-override: 91.6%; descent-override: 22.7%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Playfair Display Respaldo"; font-weight: 600 1000; size-adjust: 94.7%; ascent-override: 114.1%; descent-override: 26.4%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Playfair Display Respaldo"; font-weight: 1 599; size-adjust: 100.9%; ascent-override: 107%; descent-override: 24.8%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
 :root {
   --navy: #14213d;
   --navy-2: #1f3158;
@@ -8,8 +19,8 @@
   --text: #1b2236;
   --muted: #5d6475;
   --line: rgba(20, 33, 61, 0.12);
-  --serif: "Playfair Display", Georgia, serif;
-  --sans: "Inter", system-ui, sans-serif;
+  --serif: "Playfair Display", "Playfair Display Respaldo", Georgia, serif;
+  --sans: "Inter", "Inter Respaldo", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
