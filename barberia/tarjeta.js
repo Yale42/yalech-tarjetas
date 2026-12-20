@@ -30,6 +30,7 @@ window.TARJETA = {
       const total = s.reduce((n, i) => n + +i.dataset.precio, 0);
       const min = s.reduce((n, i) => n + +i.dataset.min, 0);
       $('[data-total]').textContent = dinero(total);
+      $('.total').classList.toggle('is-on', s.length > 0);
       $('[data-dur]').textContent = s.length ? `${min} min aprox.` : 'Elige un servicio';
     };
 

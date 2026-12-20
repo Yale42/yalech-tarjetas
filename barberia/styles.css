@@ -105,7 +105,9 @@ button { cursor: pointer; }
 .field input { width: 100%; padding: 13px 14px; border: 0; border-radius: 12px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; font-weight: 500; }
 .field input::placeholder { color: rgba(243, 237, 224, 0.35); }
 .form-error { padding: 10px 12px; border-radius: 12px; background: rgba(214, 64, 47, 0.18); color: #ffb4a8; font-weight: 600; font-size: 0.9rem; }
-.total { position: sticky; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px -6px 0; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--cream); color: var(--bg); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.7); }
+/* Se queda pegada abajo solo cuando ya hay algo elegido: con $0 tapaba la lista */
+.total.is-on { position: sticky; bottom: 12px; }
+.total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px -6px 0; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--cream); color: var(--bg); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.7); }
 .total p { display: grid; }
 .total span { font-family: var(--display); font-size: 2rem; line-height: 1; }
 .total small { font-size: 0.8rem; font-weight: 600; color: rgba(21, 20, 19, 0.6); }
