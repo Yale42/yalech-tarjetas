@@ -107,15 +107,20 @@
     const H = Math.floor(h) % 24, m = Math.round((h - Math.floor(h)) * 60);
     return `${((H + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`;
   };
+  // Días festivos en que no se atiende (mes-día); una tarjeta puede cambiarlos con T.festivos
+  const FESTIVOS = T.festivos || ['01-01', '12-25'];
+  const festivo = d => FESTIVOS.includes(`${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  // Horario de una fecha concreta: null si ese día no se atiende
+  const horarioDe = d => (festivo(d) ? null : T.horario?.[d.getDay()]);
   const estado = (d = new Date()) => {
     const H = T.horario;
     if (!H) return null;
-    const hoy = d.getDay(), h = d.getHours() + d.getMinutes() / 60, r = H[hoy];
+    const h = d.getHours() + d.getMinutes() / 60, r = horarioDe(d);
     if (r && h >= r[0] && h < r[1]) return { abierto: true, texto: `Abierto ahora · cierra ${hora(r[1])}` };
     if (r && h < r[0]) return { abierto: false, texto: `Cerrado · abre hoy ${hora(r[0])}` };
-    for (let i = 1; i <= 7; i++) {
-      const dd = (hoy + i) % 7;
-      if (H[dd]) return { abierto: false, texto: `Cerrado · abre ${i === 1 ? 'mañana' : 'el ' + DIAS[dd]} ${hora(H[dd][0])}` };
+    for (let i = 1; i <= 8; i++) {
+      const dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), rr = horarioDe(dd);
+      if (rr) return { abierto: false, texto: `${festivo(d) ? 'Día festivo' : 'Cerrado'} · abre ${i === 1 ? 'mañana' : 'el ' + DIAS[dd.getDay()]} ${hora(rr[0])}` };
     }
     return null;
   };
@@ -136,8 +141,8 @@
     const lista = [];
     for (let i = 0; lista.length < n && i < 30; i++) {
       const d = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() + i);
-      const r = T.horario?.[d.getDay()];
-      if (!r) continue;
+      const r = horarioDe(d);
+      if (!r) continue; // días que no se atiende y festivos
       if (i === 0 && desde.getHours() + desde.getMinutes() / 60 >= r[1] - 1) continue; // hoy ya casi cierra
       lista.push(d);
     }

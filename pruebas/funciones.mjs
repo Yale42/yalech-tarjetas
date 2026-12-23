@@ -16,6 +16,10 @@ const send = (method, params = {}, sessionId) => new Promise(res => { const i = 
 
 // Próximas fechas por día de la semana (0=dom), en formato yyyy-mm-dd
 const plus = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Una prueba puede llevar una fecha y hora (4º dato): la página la toma como «ahora»
+const relojFalso = f => `(() => { const R = Date, dif = new R('${f}') - R.now();
+  class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + dif); } static now() { return R.now() + dif; } }
+  window.Date = D; })();`;
 const next = (dow, plusWeeks = 1) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7) + 7 * plusWeeks); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 // Helpers que se inyectan en la página
@@ -54,6 +58,9 @@ const tests = [
   ['dentista/index.html', 'Dentista: 6 días para elegir y ninguno es domingo', `
     const d = [...document.querySelectorAll('[name=dia]')].map(i => i.value);
     ({ ok: d.length === 6 && d.every(v => !v.startsWith('domingo')), info: d.join(' · ') })`],
+  ['dentista/index.html', 'Dentista: el 24 en la tarde los días saltan el 25 y el 1 de enero; el 25 dice «Día festivo»', `
+    const d = [...document.querySelectorAll('[name=dia]')].map(i => i.value); const e = __estado(new Date('2026-12-25T11:00')).texto;
+    ({ ok: d.length === 6 && d[0] === 'sábado, 26 de diciembre' && !d.some(v => / 25 de diciembre| 1 de enero/.test(v)) && e === 'Día festivo · abre mañana 9 am', info: d.join(' · ') + ' | ' + e })`, '2026-12-24T18:30'],
   ['dentista/index.html', 'Dentista: sin motivo avisa; con motivo, día y nombre llega la cita por WhatsApp', `
     submit('[data-cita]'); const aviso = vis('[data-cita-error]') && __opened.length === 0;
     document.querySelector('[name=motivo][value="Limpieza"]').click(); const dia = document.querySelectorAll('[name=dia]')[1]; dia.click();
@@ -70,6 +77,9 @@ const tests = [
     const d = [...document.querySelectorAll('[name=dia]')]; const lunes = d.some(i => i.value.startsWith('lunes'));
     d[1].click(); const h = [...document.querySelectorAll('[name=hora]')].map(i => i.value);
     ({ ok: d.length === 5 && !lunes && h.length >= 4 && h.every(x => / (am|pm)$/.test(x)), info: d[1].value + ': ' + h.join(', ') })`],
+  ['barberia/index.html', 'Barbería: el 31 en la noche no ofrece el 1 de enero; ese día dice «Día festivo»', `
+    const d = [...document.querySelectorAll('[name=dia]')].map(i => i.value); const e = __estado(new Date('2027-01-01T12:00')).texto;
+    ({ ok: d.length === 5 && d[0] === 'sábado, 2 de enero' && !d.some(v => v.includes(' 1 de enero')) && e === 'Día festivo · abre mañana 10 am', info: d.join(' · ') + ' | ' + e })`, '2026-12-31T19:30'],
   ['barberia/index.html', 'Barbería: sin hora avisa; completo, aparta por WhatsApp con servicio, total, día y hora', `
     document.querySelector('[name=serv][value=Corte]').click(); document.querySelector('[name=serv][value=Ceja]').click();
     document.querySelectorAll('[name=dia]')[1].click(); submit('[data-servicio]'); const aviso = txt('[data-servicio-error]');
@@ -132,12 +142,14 @@ try {
 
   let pass = 0;
   const lista = process.env.ONLY ? tests.filter(t => t[0].includes(process.env.ONLY)) : tests;
-  for (const [page, name, code] of lista) {
+  for (const [page, name, code, ahora] of lista) {
     const [file, q] = page.split('?');
+    const falso = ahora ? await send('Page.addScriptToEvaluateOnNewDocument', { source: relojFalso(ahora) }, sessionId) : null;
     await send('Page.navigate', { url: 'file://' + path.join(root, file) + (q ? '?' + q : '') }, sessionId);
     await sleep(1500);
     await send('Runtime.evaluate', { expression: HELP }, sessionId);
     const r = await send('Runtime.evaluate', { expression: `(async () => { ${code.trim().replace(/;?\s*\(\{/, ';return ({')} })()`, returnByValue: true, awaitPromise: true }, sessionId);
+    if (falso) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: falso.identifier }, sessionId);
     const v = r.result?.value || { ok: false, info: r.exceptionDetails?.exception?.description || JSON.stringify(r).slice(0, 200) };
     if (v.ok) pass++;
     console.log(`${v.ok ? '✓' : '✗'} ${name}\n    ${v.info}`);
